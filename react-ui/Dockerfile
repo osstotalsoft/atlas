@@ -1,12 +1,13 @@
 # build environment
-FROM node:26.13.0-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY .npmrc ./
 
-RUN npm install --force
+# Install the locked versions, so the image ships what was tested and scanned.
+RUN npm ci --force
 
 ARG REACT_APP_VERSION=0.0.0.0
 ENV REACT_APP_VERSION=${REACT_APP_VERSION}
@@ -15,7 +16,10 @@ COPY . ./
 RUN npm run build
 
 # production environment
-FROM node:26.13.0-alpine
+FROM node:26.15.1-alpine
+
+# Pick up OS security fixes released after the base image was published.
+RUN apk upgrade --no-cache
 
 ARG imageUser=appuser
 ARG imageUserGroup=appgroup

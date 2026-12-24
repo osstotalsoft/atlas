@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import Backend from 'i18next-http-backend'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import moment from 'moment'
+import { registerFormatters } from './i18nFormatters'
 
 import 'moment/locale/ro.js'
 
@@ -19,59 +20,6 @@ i18n
       defaultNS: 'translations',
 
       debug: false,
-
-      interpolation: {
-        format: function (value, format, lng) {
-          if (format === 'uppercase') return value.toUpperCase()
-          if (format === 'intlDate') {
-            if (value && moment(value).isValid()) {
-              return moment(value).format('L')
-            }
-            return ''
-          }
-
-          if (format === 'intlLongDate') {
-            if (value && moment(value).isValid()) {
-              return moment(value).format('LLLL')
-            }
-            return ''
-          }
-
-          if (format === 'intlTimeFromX') {
-            if (value && moment(value.start).isValid()) {
-              let startDate = moment(value.start)
-              let endDate = moment(value.end)
-              return moment(endDate).from(startDate, true)
-            }
-            return ''
-          }
-
-          if (format === 'intlHoursFromX') {
-            if (value && moment(value.start).isValid()) {
-              let startDate = moment(value.start)
-              let endDate = moment(value.end)
-              let span = moment.duration(endDate - startDate)
-              return `${parseInt(span.asHours(), 10)}h ${parseInt(span.asMinutes() % 60, 10)}m`
-            }
-            return ''
-          }
-
-          if (format === 'intlNumber') return new Intl.NumberFormat(lng).format(value)
-          if (format === 'intlDecimal') return new Intl.NumberFormat(lng, { minimumFractionDigits: 2 }).format(value)
-          if (format === 'intlDecimal2')
-            return new Intl.NumberFormat(lng, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
-
-          //dateformat
-          if (value && value.format) {
-            if (value.value && moment(value).isValid()) {
-              return moment(value.value).format(value.format)
-            }
-            return ''
-          }
-
-          return value
-        }
-      },
 
       react: {
         useSuspense: true,
@@ -91,6 +39,8 @@ i18n
       }
     }
   )
+
+registerFormatters(i18n)
 
 i18n.on('languageChanged', function (lng) {
   moment.locale(lng)

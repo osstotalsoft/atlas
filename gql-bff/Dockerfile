@@ -1,4 +1,7 @@
-FROM node:26.13.0-alpine
+FROM node:26.15.1-alpine
+
+# Pick up OS security fixes released after the base image was published.
+RUN apk upgrade --no-cache
 
 # Create app direcqtory
 WORKDIR /usr/src/app
